@@ -14,6 +14,8 @@ export const POST = auth(async function POST(req: any) {
 
     const { id, due, ...rest } = data;
 
+    // return console.log(data);
+
     // Backend validation
     const { validationStatus, validationResponse } = backendDataValidation({
       schema: IncomeSchema(due),
@@ -55,6 +57,42 @@ export const POST = auth(async function POST(req: any) {
         { success: false, message: "Not authorized" },
         { status: 403 },
       );
+    }
+
+    if (!!data.orderId) {
+      const ordervalue = await prisma.orderMeta.findFirst({
+        where: { id: data.orderId },
+        select: { saleValue: true, deliveryfee: true },
+      });
+
+      const allPreRecords = await prisma.income.findMany({
+        where: { orderId: data.orderId },
+        select: { amount: true },
+      });
+
+      const totalToPay =
+        Number(ordervalue?.saleValue) + Number(ordervalue?.deliveryfee);
+
+      const totalAlreadyPaid = allPreRecords.reduce((sum, item) => {
+        return sum + Number(item.amount);
+      }, 0);
+
+      const sumWithLatestPay =
+        Number(totalAlreadyPaid) + Number(totalAlreadyPaid);
+
+      console.log(totalToPay, "totalToPay");
+      console.log(totalAlreadyPaid, "totalAlreadyPaid");
+      console.log(sumWithLatestPay, "sumWithLatestPay");
+
+      if (sumWithLatestPay > totalToPay) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Payment exceeds the remaining order balance.",
+          },
+          { status: 400 },
+        );
+      }
     }
 
     const x = await prisma.income.create({ data: rest });

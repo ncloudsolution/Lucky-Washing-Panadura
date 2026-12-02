@@ -69,7 +69,7 @@ const FormIncome = ({
     handleSubmit,
     reset,
     setError,
-    formState: { isSubmitting, errors },
+    formState: { isSubmitting, errors, submitCount },
     setValue,
   } = formMethods;
 
@@ -139,7 +139,7 @@ const FormIncome = ({
           },
         );
 
-        await queryClient.invalidateQueries({
+        queryClient.invalidateQueries({
           queryKey: ["invoice", modFormVal.orderId],
         });
       } else {
