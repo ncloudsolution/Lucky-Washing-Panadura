@@ -77,8 +77,7 @@ export const POST = auth(async function POST(req: any) {
         return sum + Number(item.amount);
       }, 0);
 
-      const sumWithLatestPay =
-        Number(totalAlreadyPaid) + Number(totalAlreadyPaid);
+      const sumWithLatestPay = Number(data.amount) + Number(totalAlreadyPaid);
 
       console.log(totalToPay, "totalToPay");
       console.log(totalAlreadyPaid, "totalAlreadyPaid");
